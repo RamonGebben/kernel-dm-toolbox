@@ -3,6 +3,7 @@
 [![CI](https://github.com/RamonGebben/kernel-dm-toolbox/actions/workflows/ci.yml/badge.svg)](https://github.com/RamonGebben/kernel-dm-toolbox/actions/workflows/ci.yml)
 [![Docker image](https://img.shields.io/docker/v/ramongebben/kernel-dm-toolbox?label=docker&sort=semver)](https://hub.docker.com/r/ramongebben/kernel-dm-toolbox)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/T6T1M98RD)
 
 A dungeon master's toolbox for a single tabletop campaign.
 
