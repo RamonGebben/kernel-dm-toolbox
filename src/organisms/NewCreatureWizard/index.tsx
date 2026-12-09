@@ -11,8 +11,9 @@ interface NewCreatureWizardProps {
 
 /**
  * Connected boundary for the "New Creature" flow (issue #3): step 1 picks a
- * base (blank, or a library/custom creature to copy), step 2 is the
- * structured form. Delegates every pixel to `NewCreatureWizardView`.
+ * base (blank, library/custom creature to copy, or AI-generated JSON import),
+ * step 2 is the structured form. Delegates every pixel to
+ * `NewCreatureWizardView`.
  */
 export const NewCreatureWizard = ({
   isOpen,
@@ -30,6 +31,7 @@ export const NewCreatureWizard = ({
     <NewCreatureWizardView
       isOpen={isOpen}
       step={wizard.step}
+      startTab={wizard.startTab}
       search={wizard.search}
       creatures={wizard.creatures}
       isBasePickerPending={wizard.isBasePickerPending}
@@ -37,8 +39,18 @@ export const NewCreatureWizard = ({
       initialValues={wizard.initialValues}
       baseKey={wizard.baseKey}
       isSaving={wizard.isSaving}
+      jsonText={wizard.jsonText}
+      jsonError={wizard.jsonError}
+      copyStatus={wizard.copyStatus}
+      isTemplateVisible={wizard.isTemplateVisible}
+      templateText={wizard.templateText}
+      onStartTabChange={wizard.setStartTab}
       onSearchChange={wizard.setSearch}
       onChooseBase={wizard.chooseBase}
+      onJsonTextChange={wizard.onJsonTextChange}
+      onImportJson={wizard.importJson}
+      onCopyTemplate={wizard.copyTemplate}
+      onToggleTemplate={wizard.toggleTemplate}
       onBackToPickBase={wizard.backToPickBase}
       onSubmit={wizard.submit}
       onClose={handleClose}

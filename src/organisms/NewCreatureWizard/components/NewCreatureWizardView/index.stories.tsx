@@ -1,8 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { expect, fn, screen } from 'storybook/test';
+import { expect, fn, screen, userEvent } from 'storybook/test';
 import { NewCreatureWizardView } from '~/organisms/NewCreatureWizard/components/NewCreatureWizardView';
 import { emptyCustomCreatureForm } from '~/molecules/CustomCreatureForm';
 import type { CreatureSummary } from '~/organisms/CreatureLibrary/components/CreatureLibraryView';
+import { CREATURE_AI_PROMPT } from '~/content/creatureJsonTemplate';
 
 const creatures: Array<CreatureSummary> = [
   {
@@ -19,6 +20,7 @@ const meta = {
   args: {
     isOpen: true,
     step: 'pick-base',
+    startTab: 'base',
     search: '',
     creatures,
     isBasePickerPending: false,
@@ -26,8 +28,18 @@ const meta = {
     initialValues: null,
     baseKey: 'blank',
     isSaving: false,
+    jsonText: '',
+    jsonError: null,
+    copyStatus: 'idle',
+    isTemplateVisible: false,
+    templateText: CREATURE_AI_PROMPT,
+    onStartTabChange: fn(),
     onSearchChange: fn(),
     onChooseBase: fn(),
+    onJsonTextChange: fn(),
+    onImportJson: fn(),
+    onCopyTemplate: fn(),
+    onToggleTemplate: fn(),
     onBackToPickBase: fn(),
     onSubmit: fn(),
     onClose: fn(),
@@ -43,11 +55,31 @@ type Story = StoryObj<typeof meta>;
 // not `within(canvasElement)`. See `Modal`'s own doc comment.
 
 export const PickBaseStep: Story = {
-  play: async () => {
+  play: async ({ args }) => {
     await expect(screen.getByText('New Creature')).toBeVisible();
     await expect(
       screen.getByRole('button', { name: 'Start blank' }),
     ).toBeVisible();
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Import JSON' }));
+    await expect(args.onStartTabChange).toHaveBeenCalledWith('json');
+  },
+};
+
+export const ImportJsonTab: Story = {
+  args: {
+    startTab: 'json',
+  },
+  play: async ({ args }) => {
+    await expect(
+      screen.getByRole('button', { name: 'Copy AI prompt & template' }),
+    ).toBeVisible();
+    await expect(screen.getByLabelText('Creature JSON')).toBeVisible();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Import & Review' }),
+    );
+    await expect(args.onImportJson).toHaveBeenCalled();
   },
 };
 
