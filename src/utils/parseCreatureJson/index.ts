@@ -20,15 +20,39 @@ const FRACTION_TO_CR = new Map<string, number>(
   fractionalChallengeRatingLabels.map(([value, label]) => [label, value]),
 );
 
+const isValidJsonSyntax = (text: string): boolean => {
+  try {
+    JSON.parse(text);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 const stripMarkdownCodeFences = (raw: string): string => {
   const trimmed = raw.trim();
-  const blocks = [...trimmed.matchAll(/```(?:json)?\s*\n?([\s\S]*?)```/gi)];
-  const jsonBlock =
-    blocks.find(match => match[1]?.trim().startsWith('{')) ?? blocks[0];
-  if (jsonBlock?.[1] !== undefined) {
-    return jsonBlock[1].trim();
-  }
-  return trimmed;
+  if (trimmed.startsWith('{')) return trimmed;
+
+  const blocks = [
+    ...trimmed.matchAll(/```(?:[a-z0-9_-]+(?=\s))?\s*([\s\S]*?)```/gi),
+  ].map(match => match[1]?.trim() ?? '');
+
+  // When the entire input is one fenced block, a non-greedy regex stops early
+  // if a description string contains triple backticks; try the full outer
+  // block too and prefer whichever candidate parses as JSON.
+  const outerMatch = trimmed.match(
+    /^```(?:[a-z0-9_-]+(?=\s))?\s*([\s\S]*)\s*```$/i,
+  );
+  const candidates = [
+    ...blocks.filter(block => block.startsWith('{')),
+    ...(outerMatch?.[1] ? [outerMatch[1].trim()] : []),
+    ...blocks,
+  ];
+
+  const validCandidate = candidates.find(isValidJsonSyntax);
+  if (validCandidate !== undefined) return validCandidate;
+
+  return candidates[0] ?? trimmed;
 };
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
@@ -77,12 +101,16 @@ const normalizeActionType = (value: unknown): unknown => {
     .replace(/[\s-]+/g, '_');
 };
 
+const CHALLENGE_RATING_ERROR =
+  'Not a valid challenge rating (use 0, 1/8, 1/4, 1/2, or an integer 1–30).';
+
 const flexibleChallengeRatingSchema = z.preprocess(
   normalizeChallengeRating,
-  z.number().refine(value => CHALLENGE_RATINGS.includes(value), {
-    message:
-      'Not a valid challenge rating (use 0, 1/8, 1/4, 1/2, or an integer 1–30).',
-  }),
+  z
+    .number({ error: CHALLENGE_RATING_ERROR })
+    .refine(value => CHALLENGE_RATINGS.includes(value), {
+      message: CHALLENGE_RATING_ERROR,
+    }),
 );
 
 const importActionSchema = createCustomCreatureInputSchema.shape.actions
@@ -113,7 +141,9 @@ const formatZodError = (error: z.ZodError): string => {
     const path = issue.path.length > 0 ? `${issue.path.join('.')}: ` : '';
     return `${path}${issue.message}`;
   });
-  return firstIssues.join(' ');
+  const remaining = error.issues.length - firstIssues.length;
+  const suffix = remaining > 0 ? ` (+${remaining} more)` : '';
+  return `${firstIssues.join('; ')}${suffix}`;
 };
 
 const toFormValuesFromCreateInput = (

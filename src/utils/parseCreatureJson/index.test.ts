@@ -55,6 +55,25 @@ describe('parseCreatureJson', () => {
     expect(result.values.name).toBe('Cinder Hound');
   });
 
+  it('handles jsonc fences and triple backticks inside description strings', () => {
+    const withBackticks = {
+      ...CREATURE_JSON_TEMPLATE,
+      traits: [{ name: 'Note', desc: 'Uses ```markdown``` safely.' }],
+    };
+
+    const rawResult = parseCreatureJson(JSON.stringify(withBackticks));
+    expect(rawResult.ok).toBe(true);
+
+    const fencedResult = parseCreatureJson(
+      `\`\`\`jsonc\n${JSON.stringify(withBackticks)}\n\`\`\``,
+    );
+    expect(fencedResult.ok).toBe(true);
+    if (!fencedResult.ok) return;
+    expect(fencedResult.values.traits[0]?.desc).toBe(
+      'Uses ```markdown``` safely.',
+    );
+  });
+
   it('accepts fractional challenge rating strings and CR prefixes', () => {
     const cases: Array<[string, number]> = [
       ['0', 0],
@@ -156,5 +175,38 @@ describe('parseCreatureJson', () => {
     if (!missingName.ok) {
       expect(missingName.error).toContain('name');
     }
+
+    const nonNumericCr = parseCreatureJson(
+      JSON.stringify({
+        ...CREATURE_JSON_TEMPLATE,
+        challengeRating: '1/3',
+      }),
+    );
+    expect(nonNumericCr.ok).toBe(false);
+    if (!nonNumericCr.ok) {
+      expect(nonNumericCr.error).toContain('Not a valid challenge rating');
+    }
+
+    const manyErrors = parseCreatureJson(JSON.stringify({}));
+    expect(manyErrors.ok).toBe(false);
+    if (!manyErrors.ok) {
+      expect(manyErrors.error).toContain('; ');
+      expect(manyErrors.error).toMatch(/\(\+\d+ more\)$/);
+    }
+  });
+
+  it('defaults omitted traits and actions to empty arrays', () => {
+    const {
+      traits: _traits,
+      actions: _actions,
+      ...withoutTraitsOrActions
+    } = CREATURE_JSON_TEMPLATE;
+
+    const result = parseCreatureJson(JSON.stringify(withoutTraitsOrActions));
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.values.traits).toEqual([]);
+    expect(result.values.actions).toEqual([]);
   });
 });

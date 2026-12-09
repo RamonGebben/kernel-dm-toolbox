@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { Button } from '~/atoms/Button';
 import { Cluster } from '~/atoms/Cluster';
 import { ErrorNote } from '~/atoms/ErrorNote';
@@ -40,7 +41,7 @@ export const JsonImportPanel = ({
   onToggleTemplate,
   onCancel,
 }: JsonImportPanelProps) => {
-  const showTemplatePreview = isTemplateVisible || copyStatus === 'failed';
+  const errorId = useId();
 
   return (
     <Stack $gap="s">
@@ -66,7 +67,7 @@ export const JsonImportPanel = ({
           size="sm"
           onClick={onToggleTemplate}
         >
-          {showTemplatePreview ? 'Hide template' : 'Preview template'}
+          {isTemplateVisible ? 'Hide template' : 'Preview template'}
         </Button>
       </Cluster>
 
@@ -77,7 +78,7 @@ export const JsonImportPanel = ({
         </ErrorNote>
       )}
 
-      {showTemplatePreview && (
+      {isTemplateVisible && (
         <Stack $gap="xs">
           <FieldLabel htmlFor="creature-json-template-preview">
             AI prompt &amp; JSON template
@@ -97,11 +98,17 @@ export const JsonImportPanel = ({
           id="creature-json-import"
           value={jsonText}
           placeholder='{ "name": "Cinder Hound", "challengeRating": 3, ... }'
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
           onChange={event => onJsonTextChange(event.target.value)}
         />
       </Stack>
 
-      {error && <ErrorNote role="alert">{error}</ErrorNote>}
+      {error && (
+        <ErrorNote id={errorId} role="alert">
+          {error}
+        </ErrorNote>
+      )}
 
       <Cluster>
         <Button type="button" size="sm" onClick={onImport}>

@@ -15,6 +15,9 @@ export const copyToClipboard = async (text: string): Promise<boolean> => {
 
   if (typeof document === 'undefined') return false;
 
+  const previousFocus = document.activeElement as
+    { focus?: () => void } | null | undefined;
+
   const textarea = document.createElement('textarea');
   textarea.value = text;
   textarea.setAttribute('readonly', '');
@@ -29,5 +32,8 @@ export const copyToClipboard = async (text: string): Promise<boolean> => {
     return false;
   } finally {
     document.body.removeChild(textarea);
+    if (typeof previousFocus?.focus === 'function') {
+      previousFocus.focus();
+    }
   }
 };

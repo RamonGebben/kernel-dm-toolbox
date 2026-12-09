@@ -163,6 +163,7 @@ export const useNewCreatureWizard = ({
   const copyTemplate = async () => {
     const ok = await copyToClipboard(CREATURE_AI_PROMPT);
     setCopyStatus(ok ? 'copied' : 'failed');
+    if (!ok) setIsTemplateVisible(true);
   };
 
   const isBasePending =

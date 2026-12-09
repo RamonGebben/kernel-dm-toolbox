@@ -37,8 +37,10 @@ describe('copyToClipboard', () => {
     const appendChild = vi.fn();
     const removeChild = vi.fn();
     const execCommand = vi.fn().mockReturnValue(true);
+    const restoreFocus = vi.fn();
 
     vi.stubGlobal('document', {
+      activeElement: { focus: restoreFocus },
       createElement: vi.fn().mockReturnValue(textarea),
       body: { appendChild, removeChild },
       execCommand,
@@ -50,5 +52,6 @@ describe('copyToClipboard', () => {
     expect(textarea.value).toBe('template text');
     expect(execCommand).toHaveBeenCalledWith('copy');
     expect(removeChild).toHaveBeenCalledWith(textarea);
+    expect(restoreFocus).toHaveBeenCalled();
   });
 });

@@ -37,9 +37,17 @@ export const Default: Story = {
     await expect(args.onCopyTemplate).toHaveBeenCalled();
 
     await userEvent.click(
+      canvas.getByRole('button', { name: 'Preview template' }),
+    );
+    await expect(args.onToggleTemplate).toHaveBeenCalled();
+
+    await userEvent.click(
       canvas.getByRole('button', { name: 'Import & Review' }),
     );
     await expect(args.onImport).toHaveBeenCalled();
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Cancel' }));
+    await expect(args.onCancel).toHaveBeenCalled();
   },
 };
 
@@ -72,8 +80,9 @@ export const TemplatePreviewOpen: Story = {
 export const ClipboardUnavailable: Story = {
   args: {
     copyStatus: 'failed',
+    isTemplateVisible: true,
   },
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
     await expect(canvas.getByRole('alert')).toHaveTextContent(
@@ -82,6 +91,11 @@ export const ClipboardUnavailable: Story = {
     await expect(
       canvas.getByLabelText('AI prompt & JSON template'),
     ).toBeVisible();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Hide template' }),
+    );
+    await expect(args.onToggleTemplate).toHaveBeenCalled();
   },
 };
 
@@ -93,7 +107,16 @@ export const WithValidationError: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByRole('alert')).toHaveTextContent(/name:/);
+    const alert = canvas.getByRole('alert');
+    await expect(alert).toHaveTextContent(/name:/);
+    await expect(canvas.getByLabelText('Creature JSON')).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
+    await expect(canvas.getByLabelText('Creature JSON')).toHaveAttribute(
+      'aria-describedby',
+      alert.getAttribute('id'),
+    );
   },
 };
 
