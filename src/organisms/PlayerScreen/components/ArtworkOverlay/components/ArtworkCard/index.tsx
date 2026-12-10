@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type SyntheticEvent } from 'react';
+import { useCallback, useState, type SyntheticEvent } from 'react';
 import {
   CardFrame,
   type CardMotion,
@@ -26,13 +26,14 @@ const FALLBACK_ASPECT_RATIO = 4 / 3;
 export const ArtworkCard = ({ name, fileUrl, motion }: ArtworkCardProps) => {
   const [aspectRatio, setAspectRatio] = useState<number | null>(null);
 
-  const measure = (image: HTMLImageElement | null) => {
+  // Stable, so React doesn't detach and re-attach the ref on every SSE frame.
+  const measure = useCallback((image: HTMLImageElement | null) => {
     if (!image?.complete || !image.naturalWidth || !image.naturalHeight) {
       return;
     }
 
     setAspectRatio(image.naturalWidth / image.naturalHeight);
-  };
+  }, []);
 
   return (
     <CardFrame $motion={motion} $isReady={aspectRatio !== null}>

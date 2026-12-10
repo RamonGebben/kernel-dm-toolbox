@@ -109,25 +109,18 @@ export const ArtworkGalleryView = ({
           onMove={folderId => onMoveArtwork(artwork.id, folderId)}
           onRemove={() => onRemoveArtwork(artwork.id)}
           action={
-            isShown ? (
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={onHide}
-                aria-label={`Hide ${artwork.name} from the table`}
-              >
-                Hide
-              </Button>
-            ) : (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => onShow(artwork.id)}
-                aria-label={`Show ${artwork.name} on the table`}
-              >
-                Show
-              </Button>
-            )
+            <Button
+              variant={isShown ? 'primary' : 'secondary'}
+              size="sm"
+              onClick={isShown ? onHide : () => onShow(artwork.id)}
+              aria-label={
+                isShown
+                  ? `Hide ${artwork.name} from the table`
+                  : `Show ${artwork.name} on the table`
+              }
+            >
+              {isShown ? 'Hide' : 'Show'}
+            </Button>
           }
         />
       );

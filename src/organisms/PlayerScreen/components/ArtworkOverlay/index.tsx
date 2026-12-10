@@ -3,6 +3,7 @@
 import { Backdrop } from '~/organisms/PlayerScreen/components/ArtworkOverlay/components/Backdrop';
 import { ArtworkCard } from '~/organisms/PlayerScreen/components/ArtworkOverlay/components/ArtworkCard';
 import {
+  currentLayer,
   useArtworkPresence,
   type ArtworkLayer,
   type ArtworkPresence,
@@ -35,13 +36,14 @@ export const ArtworkOverlay = ({ artwork }: ArtworkOverlayProps) => {
 
   if (presence.phase === 'hidden') return null;
 
-  const current = presence.layers.findLast(layer => !layer.isLeaving);
+  // Never undefined once open: closing keeps the last piece as current.
+  const current = currentLayer(presence);
 
   return (
     <Backdrop
       $isClosing={presence.phase === 'closing'}
       role="dialog"
-      aria-label={current ? `Artwork: ${current.artwork.name}` : 'Artwork'}
+      aria-label={`Artwork: ${current?.artwork.name}`}
     >
       {presence.layers.map(layer => (
         <ArtworkCard

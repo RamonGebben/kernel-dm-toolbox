@@ -30,7 +30,8 @@ export interface ArtworkPresence {
 
 export const HIDDEN_ARTWORK: ArtworkPresence = { phase: 'hidden', layers: [] };
 
-const currentLayer = (state: ArtworkPresence) =>
+/** The piece on show: the topmost layer not fading out. */
+export const currentLayer = (state: ArtworkPresence) =>
   state.layers.findLast(layer => !layer.isLeaving);
 
 /**
@@ -76,12 +77,8 @@ export const presentArtwork = (
   };
 };
 
-/** Whether a transition is still running that `settleArtworkPresence` will
- * have to tidy up after. */
-export const isArtworkPresenceSettling = (state: ArtworkPresence): boolean =>
-  state.phase === 'closing' || state.layers.some(layer => layer.isLeaving);
-
-/** After a transition: a closed overlay is gone, a faded-out piece too. */
+/** After a transition: a closed overlay is gone, a faded-out piece too.
+ * Returns `state` itself when no transition is running. */
 export const settleArtworkPresence = (
   state: ArtworkPresence,
 ): ArtworkPresence => {
@@ -117,7 +114,7 @@ export const useArtworkPresence = (
   }
 
   useEffect(() => {
-    if (!isArtworkPresenceSettling(presence)) return;
+    if (settleArtworkPresence(presence) === presence) return;
 
     const timer = setTimeout(
       () => setPresence(settleArtworkPresence),

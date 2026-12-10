@@ -163,11 +163,8 @@ export const tokens = {
   },
   zIndex: {
     base: 0,
-    // Docked chrome (the Maps rail and drawer) sits below floating content:
-    // dropdowns and popovers portal to <body>, so they must out-rank it or
-    // a kebab menu opened inside the drawer renders underneath it.
-    sticky: 100,
-    dropdown: 200,
+    dropdown: 100,
+    sticky: 200,
     modal: 300,
     toast: 400,
   },

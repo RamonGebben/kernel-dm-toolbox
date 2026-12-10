@@ -1,27 +1,17 @@
 import { z } from 'zod';
-import { idInputSchema } from '~/server/trpc/schemas/common';
+import {
+  createFolderInputSchema,
+  idInputSchema,
+  moveToFolderInputSchema,
+  renameFolderInputSchema,
+  renameItemInputSchema,
+} from '~/server/trpc/schemas/common';
 
+export { createFolderInputSchema, renameFolderInputSchema };
 export const mapIdInputSchema = idInputSchema;
 export const folderIdInputSchema = idInputSchema;
-
-export const createFolderInputSchema = z.object({
-  name: z.string().trim().min(1).max(80),
-});
-
-export const renameFolderInputSchema = z.object({
-  id: z.uuid(),
-  name: z.string().trim().min(1).max(80),
-});
-
-export const renameMapInputSchema = z.object({
-  id: z.uuid(),
-  name: z.string().trim().min(1).max(120),
-});
-
-export const moveMapInputSchema = z.object({
-  id: z.uuid(),
-  folderId: z.uuid().nullable(),
-});
+export const renameMapInputSchema = renameItemInputSchema;
+export const moveMapInputSchema = moveToFolderInputSchema;
 
 export const setGridCalibrationInputSchema = z.object({
   id: z.uuid(),

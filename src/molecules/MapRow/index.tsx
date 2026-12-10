@@ -6,13 +6,11 @@ import {
   type GalleryRowFolderOption,
 } from '~/molecules/GalleryRow';
 
-export type MapRowFolderOption = GalleryRowFolderOption;
-
 export interface MapRowProps {
   name: string;
   kind: string;
   hasGridCalibration: boolean;
-  folderOptions: ReadonlyArray<MapRowFolderOption>;
+  folderOptions: ReadonlyArray<GalleryRowFolderOption>;
   currentFolderId: string | null;
   isLoaded: boolean;
   onLoad: () => void;

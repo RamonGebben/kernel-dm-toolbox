@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   HIDDEN_ARTWORK,
-  isArtworkPresenceSettling,
   presentArtwork,
   settleArtworkPresence,
 } from '~/organisms/PlayerScreen/components/ArtworkOverlay/hooks/useArtworkPresence';
@@ -85,7 +84,6 @@ describe('settleArtworkPresence', () => {
       null,
     );
 
-    expect(isArtworkPresenceSettling(closing)).toBe(true);
     expect(settleArtworkPresence(closing)).toBe(HIDDEN_ARTWORK);
   });
 
@@ -97,7 +95,7 @@ describe('settleArtworkPresence', () => {
     const settled = settleArtworkPresence(swapped);
 
     expect(ids(settled)).toEqual([['b', false]]);
-    expect(isArtworkPresenceSettling(settled)).toBe(false);
+    expect(settleArtworkPresence(settled)).toBe(settled);
   });
 
   it('leaves a settled overlay alone', () => {

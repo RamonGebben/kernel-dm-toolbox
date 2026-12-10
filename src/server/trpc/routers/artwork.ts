@@ -23,6 +23,7 @@ import {
 import { publishMapsChanged } from '~/server/maps/events';
 import { ensureMapSession } from '~/server/maps/session';
 import type { Database } from '~/server/db';
+import type { MapSession } from '~/server/db/schema';
 
 const isLiveArtwork = isNull(artworks.deletedAt);
 const isLiveFolder = isNull(artworkFolders.deletedAt);
@@ -57,9 +58,14 @@ const loadFolder = async (db: Database, id: string) => {
   return folder;
 };
 
-/** Points the player screen's overlay at an artwork, or clears it. */
-const setDisplayedArtwork = async (db: Database, artworkId: string | null) => {
-  const existing = await ensureMapSession(db);
+/** Points the player screen's overlay at an artwork, or clears it, and
+ * tells the player screen. Pass the session when the caller already read it. */
+const setDisplayedArtwork = async (
+  db: Database,
+  artworkId: string | null,
+  session?: MapSession,
+) => {
+  const existing = session ?? (await ensureMapSession(db));
 
   if (existing.displayedArtworkId === artworkId) return existing;
 
@@ -72,17 +78,23 @@ const setDisplayedArtwork = async (db: Database, artworkId: string | null) => {
     .where(eq(mapSessions.id, CURRENT_MAP_SESSION_ID))
     .returning();
 
+  publishMapsChanged();
+
   return updated!;
 };
+
+/** Library edits only reach the table when they touch the piece up on it. */
+const isDisplayed = async (db: Database, artworkId: string) =>
+  (await ensureMapSession(db)).displayedArtworkId === artworkId;
 
 /**
  * The artwork library and the player screen's artwork overlay.
  *
  * Which piece is on the table is a column on the map session
  * (`displayedArtworkId`), so it rides the existing `/api/maps/stream` feed
- * the player screen already holds open: every mutation here publishes a
- * maps change. That includes library edits, because renaming the piece
- * currently shown changes its caption on the table.
+ * the player screen already holds open. A mutation publishes a maps change
+ * only when it changes what the table sees: showing, hiding, and renaming
+ * or removing the piece currently up.
  */
 export const artworkRouter = createTRPCRouter({
   list: publicProcedure.query(async ({ ctx }) => {
@@ -157,7 +169,7 @@ export const artworkRouter = createTRPCRouter({
         .where(eq(artworks.id, input.id))
         .returning();
 
-      publishMapsChanged();
+      if (await isDisplayed(ctx.db, input.id)) publishMapsChanged();
 
       return updated;
     }),
@@ -194,10 +206,8 @@ export const artworkRouter = createTRPCRouter({
 
       const session = await ensureMapSession(ctx.db);
       if (session.displayedArtworkId === input.id) {
-        await setDisplayedArtwork(ctx.db, null);
+        await setDisplayedArtwork(ctx.db, null, session);
       }
-
-      publishMapsChanged();
 
       return { id: input.id };
     }),
@@ -208,17 +218,11 @@ export const artworkRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       await loadArtwork(ctx.db, input.id);
 
-      const updated = await setDisplayedArtwork(ctx.db, input.id);
-      publishMapsChanged();
-
-      return updated;
+      return setDisplayedArtwork(ctx.db, input.id);
     }),
 
   /** Closes the overlay. The only way it closes: the table cannot. */
-  hide: publicProcedure.mutation(async ({ ctx }) => {
-    const updated = await setDisplayedArtwork(ctx.db, null);
-    publishMapsChanged();
-
-    return updated;
-  }),
+  hide: publicProcedure.mutation(({ ctx }) =>
+    setDisplayedArtwork(ctx.db, null),
+  ),
 });

@@ -1044,7 +1044,12 @@ map_sessions.displayed_artwork_id   what is up on the table, null for nothing
   animates in as an empty frame.
 - **The two galleries share `FolderGallery` and `GalleryRow`**
   (`~/molecules`); `MapGalleryView` and `MapRow` are thin wrappers. Uploads
-  for both go through `useFileUpload` (`~/hooks`).
+  for both go through `useFileUpload` (`~/hooks`) on the client and
+  `receiveUpload` (`~/server/storage`) on the server; every stored-file
+  route (maps, artwork, spell effects) streams through `serveStoredFile`.
+- **The Maps canvas area is `isolation: isolate`**, so the rail and drawer's
+  z-index stays local to it. Menus and popovers portal to `<body>` and sit
+  above them without reordering the global z-index tokens.
 - **`~/utils/artworkStorage` must stay browser-safe** (no `node:path`): the
   panel imports `ARTWORK_FILE_ACCEPT` from it. Story fixtures use
   `buildPlaceholderArtworkUrl`, since Storybook serves no images.

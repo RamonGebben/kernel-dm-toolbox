@@ -205,15 +205,12 @@ export const toPlayerMapView = (args: {
       session.measurementCursor && session.measurementCursor.mapId === map?.id
         ? session.measurementCursor
         : null,
-    artwork:
-      artwork &&
-      artwork.id === session.displayedArtworkId &&
-      artwork.deletedAt === null
-        ? {
-            id: artwork.id,
-            name: artwork.name,
-            fileUrl: buildArtworkFileUrl(artwork.id),
-          }
-        : null,
+    artwork: artwork
+      ? {
+          id: artwork.id,
+          name: artwork.name,
+          fileUrl: buildArtworkFileUrl(artwork.id),
+        }
+      : null,
   };
 };
