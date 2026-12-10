@@ -1164,5 +1164,8 @@ what the DM chose to show, so there is nothing to click and no timeout.
   so a Docker user configures nothing new.
 
 **Consequences.** Every artwork mutation that changes what the table sees
-publishes a maps change, including a rename (the caption). Images only:
+publishes a maps change. The table shows the image alone, with no caption:
+a piece's name (often its filename) can give away more than the picture
+does, so `toPlayerMapView` never sends it and a rename does not reach the
+table. Images only:
 an animated GIF plays, a video does not.

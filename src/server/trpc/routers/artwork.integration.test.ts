@@ -97,11 +97,13 @@ describe('showing artwork on the table', () => {
 
     await caller.artwork.show({ id: piece.id });
 
-    expect((await loadPlayerMapView(db)).artwork).toEqual({
+    const view = await loadPlayerMapView(db);
+    expect(view.artwork).toEqual({
       id: piece.id,
-      name: 'Goblin King',
       fileUrl: `/api/artwork/${piece.id}/file`,
     });
+    // The image alone: its name can give away more than the picture does.
+    expect(JSON.stringify(view)).not.toContain('Goblin King');
     expect((await caller.maps.getSession()).displayedArtworkId).toBe(piece.id);
   });
 
@@ -124,17 +126,6 @@ describe('showing artwork on the table', () => {
 
     await caller.artwork.hide();
     expect((await loadPlayerMapView(db)).artwork).toBeNull();
-  });
-
-  it('carries a rename of the shown piece through to its caption', async () => {
-    const piece = await seedArtwork('Goblin King');
-    await caller.artwork.show({ id: piece.id });
-
-    await caller.artwork.rename({ id: piece.id, name: 'Grubnak the Bold' });
-
-    expect((await loadPlayerMapView(db)).artwork?.name).toBe(
-      'Grubnak the Bold',
-    );
   });
 
   it('takes a removed piece off the table', async () => {

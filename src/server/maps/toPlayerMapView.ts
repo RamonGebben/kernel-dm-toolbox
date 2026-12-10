@@ -81,11 +81,11 @@ export interface PlayerMapViewTrackerOverlay {
   showConditions: boolean;
 }
 
-/** The artwork overlay. Only what the table needs to draw it: no storage
- * path, no folder, no original filename. */
+/** The artwork overlay. Only what the table needs to draw it: never the
+ * name, which can give away more than the picture does, and no storage
+ * path, folder or original filename. */
 export interface PlayerMapViewArtwork {
   id: string;
-  name: string;
   fileUrl: string;
 }
 
@@ -208,7 +208,6 @@ export const toPlayerMapView = (args: {
     artwork: artwork
       ? {
           id: artwork.id,
-          name: artwork.name,
           fileUrl: buildArtworkFileUrl(artwork.id),
         }
       : null,

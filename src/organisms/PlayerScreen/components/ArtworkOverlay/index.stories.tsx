@@ -5,13 +5,11 @@ import { buildPlaceholderArtworkUrl } from '~/utils/buildPlaceholderArtworkUrl';
 
 const grubnak = {
   id: 'a1',
-  name: 'Grubnak the Bold',
   fileUrl: buildPlaceholderArtworkUrl(600, 800),
 };
 
 const tavern = {
   id: 'a2',
-  name: 'The Yawning Portal',
   fileUrl: buildPlaceholderArtworkUrl(1600, 900),
 };
 
@@ -51,15 +49,11 @@ export const Portrait: Story = {
 
     // Both start transparent and fade in, so wait out the entrance.
     await waitFor(() =>
-      expect(
-        canvas.getByRole('dialog', { name: 'Artwork: Grubnak the Bold' }),
-      ).toBeVisible(),
+      expect(canvas.getByRole('dialog', { name: 'Artwork' })).toBeVisible(),
     );
-    await waitFor(() =>
-      expect(
-        canvas.getByRole('img', { name: 'Grubnak the Bold' }),
-      ).toBeVisible(),
-    );
+    await waitFor(() => expect(canvas.getByRole('img')).toBeVisible());
+    // Image only: the piece's name never reaches the table.
+    await expect(canvas.queryByRole('figure')?.textContent ?? '').toBe('');
   },
 };
 

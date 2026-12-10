@@ -7,7 +7,6 @@ const meta = {
   title: 'Organisms/PlayerScreen/ArtworkOverlay/ArtworkCard',
   component: ArtworkCard,
   args: {
-    name: 'Grubnak the Bold',
     fileUrl: buildPlaceholderArtworkUrl(600, 800),
     motion: 'rise',
   },
@@ -31,20 +30,17 @@ export const Portrait: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(
-      canvas.getByRole('img', { name: 'Grubnak the Bold' }),
-    ).toBeInTheDocument();
-    await expect(canvas.getByText('Grubnak the Bold')).toBeInTheDocument();
+    await expect(canvas.getByRole('img')).toBeInTheDocument();
+    await expect(canvas.getByRole('figure').textContent).toBe('');
   },
 };
 
 export const Landscape: Story = {
   args: {
-    name: 'The Yawning Portal',
     fileUrl: buildPlaceholderArtworkUrl(1600, 900),
   },
 };
 
 export const BrokenImage: Story = {
-  args: { name: 'A missing piece', fileUrl: '/api/artwork/missing/file' },
+  args: { fileUrl: '/api/artwork/missing/file' },
 };

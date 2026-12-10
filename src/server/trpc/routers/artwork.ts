@@ -83,18 +83,15 @@ const setDisplayedArtwork = async (
   return updated!;
 };
 
-/** Library edits only reach the table when they touch the piece up on it. */
-const isDisplayed = async (db: Database, artworkId: string) =>
-  (await ensureMapSession(db)).displayedArtworkId === artworkId;
-
 /**
  * The artwork library and the player screen's artwork overlay.
  *
  * Which piece is on the table is a column on the map session
  * (`displayedArtworkId`), so it rides the existing `/api/maps/stream` feed
  * the player screen already holds open. A mutation publishes a maps change
- * only when it changes what the table sees: showing, hiding, and renaming
- * or removing the piece currently up.
+ * only when it changes what the table sees: showing, hiding, or removing
+ * the piece currently up. A rename never reaches the table, which shows
+ * the image alone.
  */
 export const artworkRouter = createTRPCRouter({
   list: publicProcedure.query(async ({ ctx }) => {
@@ -168,8 +165,6 @@ export const artworkRouter = createTRPCRouter({
         })
         .where(eq(artworks.id, input.id))
         .returning();
-
-      if (await isDisplayed(ctx.db, input.id)) publishMapsChanged();
 
       return updated;
     }),

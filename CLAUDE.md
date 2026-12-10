@@ -1027,8 +1027,10 @@ map_sessions.displayed_artwork_id   what is up on the table, null for nothing
 - **It rides the map session's stream, not a stream of its own.**
   `displayedArtworkId` is a `map_sessions` column, so every `artwork.*`
   mutation that can change what the table sees calls `publishMapsChanged`,
-  and `toPlayerMapView` carries `artwork: { id, name, fileUrl }`, never the
-  storage path. `loadPlayerMapView` (`~/server/maps`) is the stream route's
+  and `toPlayerMapView` carries `artwork: { id, fileUrl }`: never the
+  storage path, and **never the name**. The table shows the image alone,
+  because a name or filename can give away more than the picture does, so
+  a rename does not publish. `loadPlayerMapView` (`~/server/maps`) is the stream route's
   I/O, kept out of the route so the integration test asserts the payload.
 - **The overlay lives in `PlayerScreen`, beside `PlayerScreenView`, inside
   `PlayerScreenStage`**, so it covers tracker, map and both alike and

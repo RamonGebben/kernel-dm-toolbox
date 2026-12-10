@@ -5,9 +5,8 @@ import {
   settleArtworkPresence,
 } from '~/organisms/PlayerScreen/components/ArtworkOverlay/hooks/useArtworkPresence';
 
-const art = (id: string, name = `Art ${id}`) => ({
+const art = (id: string) => ({
   id,
-  name,
   fileUrl: `/api/artwork/${id}/file`,
 });
 
@@ -36,15 +35,6 @@ describe('presentArtwork', () => {
       ['b', false],
     ]);
     expect(swapped.layers[1]!.entrance).toBe('fade');
-  });
-
-  it('keeps a piece in place when only its name changes', () => {
-    const open = presentArtwork(HIDDEN_ARTWORK, art('a'));
-    const renamed = presentArtwork(open, art('a', 'Grubnak'));
-
-    expect(ids(renamed)).toEqual([['a', false]]);
-    expect(renamed.layers[0]!.artwork.name).toBe('Grubnak');
-    expect(renamed.layers[0]!.entrance).toBe('rise');
   });
 
   it('closes while keeping the piece mounted to animate away', () => {

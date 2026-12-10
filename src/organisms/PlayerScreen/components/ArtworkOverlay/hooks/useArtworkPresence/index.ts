@@ -31,7 +31,7 @@ export interface ArtworkPresence {
 export const HIDDEN_ARTWORK: ArtworkPresence = { phase: 'hidden', layers: [] };
 
 /** The piece on show: the topmost layer not fading out. */
-export const currentLayer = (state: ArtworkPresence) =>
+const currentLayer = (state: ArtworkPresence) =>
   state.layers.findLast(layer => !layer.isLeaving);
 
 /**
@@ -56,7 +56,7 @@ export const presentArtwork = (
 
   const current = currentLayer(state);
 
-  // The same piece again: a rename, or a reopen while it was closing.
+  // The same piece again: a reopen while it was closing.
   if (current?.artwork.id === artwork.id) {
     return {
       phase: 'open',
@@ -91,7 +91,7 @@ export const settleArtworkPresence = (
 /** A frame from the SSE stream is a fresh object every time, so changes are
  * detected by value, not identity. */
 const toArtworkKey = (artwork: PlayerMapViewArtwork | null) =>
-  artwork ? `${artwork.id}\n${artwork.name}\n${artwork.fileUrl}` : null;
+  artwork ? `${artwork.id}\n${artwork.fileUrl}` : null;
 
 /**
  * Turns "which piece the DM has up" into what the overlay draws while it
