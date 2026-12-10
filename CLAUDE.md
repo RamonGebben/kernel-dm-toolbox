@@ -1005,9 +1005,56 @@ mapMeasurement`), not the raw position — the diff check that gates
 Built: the gallery (folders, upload, rename/move/remove), the canvas (pan,
 zoom, grid calibration, fog of war with a reveal/cover brush), the live
 session (active map, DM viewport persistence, the draggable lens, the
-mode toggle), the mode-aware player screen, and the ruler/spell-area
-measurement tool with animated spell-effect playback. Not started: the
-Artwork/handout gallery the source app also had.
+mode toggle), the mode-aware player screen, the ruler/spell-area
+measurement tool with animated spell-effect playback, and the artwork
+overlay (below).
+
+### Artwork on the table
+
+The Maps rail's Artwork tab is a library of uploaded images (portraits,
+locations, handouts); Show puts one over the player screen as a framed card,
+on top of every `playerScreenMode`. DECISIONS #37 has the reasoning.
+
+```
+artwork_folders         one level deep, like map_folders, but its own table
+artworks                image only; storage under MAPS_STORAGE_DIR/artwork/
+map_sessions.displayed_artwork_id   what is up on the table, null for nothing
+```
+
+- **The DM is the only one who can close it.** The overlay stays up until
+  `artwork.hide` (or removing the shown piece). The table never dismisses
+  it: no click handler, no timeout, no Escape.
+- **It rides the map session's stream, not a stream of its own.**
+  `displayedArtworkId` is a `map_sessions` column, so every `artwork.*`
+  mutation that can change what the table sees calls `publishMapsChanged`,
+  and `toPlayerMapView` carries `artwork: { id, fileUrl }`: never the
+  storage path, and **never the name**. The table shows the image alone,
+  because a name or filename can give away more than the picture does, so
+  a rename does not publish. `loadPlayerMapView` (`~/server/maps`) is the stream route's
+  I/O, kept out of the route so the integration test asserts the payload.
+- **The overlay lives in `PlayerScreen`, beside `PlayerScreenView`, inside
+  `PlayerScreenStage`**, so it covers tracker, map and both alike and
+  rotates with a forced orientation. That rotation is also why its card
+  sizes with container units (`cqw`/`cqh` against `Backdrop`), never `vw`/
+  `vh`.
+- **Open, swap and close are a pure reducer.** `presentArtwork` /
+  `settleArtworkPresence` (`ArtworkOverlay/hooks/useArtworkPresence`) decide
+  which cards are mounted and how each animates; the hook only runs the
+  settle timer (`ARTWORK_TRANSITION_MS`, which the keyframes read too).
+  Swapping stacks the outgoing and incoming cards in one grid cell to
+  crossfade. A card stays invisible until its image has decoded, so it never
+  animates in as an empty frame.
+- **The two galleries share `FolderGallery` and `GalleryRow`**
+  (`~/molecules`); `MapGalleryView` and `MapRow` are thin wrappers. Uploads
+  for both go through `useFileUpload` (`~/hooks`) on the client and
+  `receiveUpload` (`~/server/storage`) on the server; every stored-file
+  route (maps, artwork, spell effects) streams through `serveStoredFile`.
+- **The Maps canvas area is `isolation: isolate`**, so the rail and drawer's
+  z-index stays local to it. Menus and popovers portal to `<body>` and sit
+  above them without reordering the global z-index tokens.
+- **`~/utils/artworkStorage` must stay browser-safe** (no `node:path`): the
+  panel imports `ARTWORK_FILE_ACCEPT` from it. Story fixtures use
+  `buildPlaceholderArtworkUrl`, since Storybook serves no images.
 
 ## Conventions (via mise)
 

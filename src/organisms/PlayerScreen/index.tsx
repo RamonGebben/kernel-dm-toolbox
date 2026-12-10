@@ -7,6 +7,7 @@ import { useMapPlayerStream } from '~/hooks/useMapPlayerStream';
 import { useDebouncedCallback } from '~/hooks/useDebouncedCallback';
 import { PlayerScreenView } from '~/organisms/PlayerScreen/components/PlayerScreenView';
 import { PlayerScreenStage } from '~/organisms/PlayerScreen/components/PlayerScreenStage';
+import { ArtworkOverlay } from '~/organisms/PlayerScreen/components/ArtworkOverlay';
 import { usePhysicalViewportSize } from '~/organisms/PlayerScreen/hooks/usePhysicalViewportSize';
 import type { PlayerMapViewTrackerOverlay } from '~/server/maps/toPlayerMapView';
 
@@ -33,7 +34,9 @@ const DEFAULT_TRACKER_OVERLAY: PlayerMapViewTrackerOverlay = {
  * plus reporting this screen's own measured size back to the session so the
  * DM's lens sizes correctly against it. Wraps every mode in
  * `PlayerScreenStage`, so the DM's orientation override applies regardless of
- * `mode`, then delegates every pixel to `PlayerScreenView`.
+ * `mode`, then delegates every pixel to `PlayerScreenView`. The artwork
+ * overlay sits beside it, inside the stage, so it covers every mode and
+ * rotates with the rest of the screen.
  */
 export const PlayerScreen = () => {
   const trpc = useTRPC();
@@ -101,6 +104,7 @@ export const PlayerScreen = () => {
         livePreviewShape={view?.livePreviewShape ?? null}
         measurementCursor={view?.measurementCursor ?? null}
       />
+      <ArtworkOverlay artwork={view?.artwork ?? null} />
     </PlayerScreenStage>
   );
 };

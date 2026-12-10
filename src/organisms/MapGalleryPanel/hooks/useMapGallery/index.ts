@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTRPC } from '~/trpc/react';
+import { useFileUpload } from '~/hooks/useFileUpload';
 
 export interface MapGalleryItem {
   id: string;
@@ -34,8 +34,6 @@ export const toMapGalleryViewState = (gallery: RawGallery) => ({
 export const useMapGallery = () => {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const [isUploading, setIsUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const list = useQuery(trpc.maps.list.queryOptions());
 
@@ -69,40 +67,11 @@ export const useMapGallery = () => {
     }),
   );
 
-  /**
-   * Upload lives outside tRPC — no multipart support — so this is a plain
-   * `fetch`. The insert on the server IS the confirmation; invalidating the
-   * list here is this hook's equivalent of a mutation's `onSuccess`.
-   */
-  const upload = async (file: File, folderId: string | null) => {
-    setUploadError(null);
-    setIsUploading(true);
-
-    const formData = new FormData();
-    formData.set('file', file);
-    if (folderId) formData.set('folderId', folderId);
-
-    try {
-      const response = await fetch('/api/maps/upload', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        const body = (await response.json().catch(() => null)) as {
-          error?: string;
-        } | null;
-        setUploadError(body?.error ?? 'Could not upload that file.');
-        return;
-      }
-
-      await invalidate();
-    } catch {
-      setUploadError('Could not reach the server.');
-    } finally {
-      setIsUploading(false);
-    }
-  };
+  /** Upload lives outside tRPC (no multipart support), see `useFileUpload`. */
+  const { isUploading, uploadError, upload } = useFileUpload(
+    '/api/maps/upload',
+    invalidate,
+  );
 
   return {
     isPending: list.isPending,

@@ -913,6 +913,41 @@ export type MapAsset = typeof maps.$inferSelect;
 export type NewMapAsset = typeof maps.$inferInsert;
 
 /**
+ * A folder in the artwork library: the same one-level shape as
+ * `map_folders`, kept as its own table so handouts and battle maps never
+ * share a folder list.
+ */
+export const artworkFolders = sqliteTable('artwork_folders', {
+  ...syncMeta,
+  name: text('name').notNull(),
+  /** Never `order` — reserved word. */
+  sortOrder: integer('sort_order').notNull().default(0),
+});
+
+export type ArtworkFolder = typeof artworkFolders.$inferSelect;
+
+/**
+ * An uploaded piece of artwork (an NPC portrait, a location, a handout) the
+ * DM can put on the player screen as an overlay — see
+ * `mapSessions.displayedArtworkId`. Images only. Stored beside the maps under
+ * the same storage root, in an `artwork/` subfolder, with the same
+ * server-generated naming (`~/utils/artworkStorage`).
+ */
+export const artworks = sqliteTable('artworks', {
+  ...syncMeta,
+  folderId: text('folder_id').references(() => artworkFolders.id, {
+    onDelete: 'set null',
+  }),
+  name: text('name').notNull(),
+  storagePath: text('storage_path').notNull().unique(),
+  originalFilename: text('original_filename').notNull(),
+  mimeType: text('mime_type').notNull(),
+  byteSize: integer('byte_size').notNull(),
+});
+
+export type Artwork = typeof artworks.$inferSelect;
+
+/**
  * The live map session. There is exactly one, mirroring `encounters`: a
  * single row with a fixed id, so there is never a "which session?" question.
  *
@@ -961,6 +996,14 @@ export const mapSessions = sqliteTable(
     activeMapId: text('active_map_id').references(() => maps.id, {
       onDelete: 'set null',
     }),
+
+    /** The artwork shown as an overlay on the player screen, over whatever
+     * `playerScreenMode` is live. Null when nothing is shown. It stays up
+     * until the DM hides it: the table never dismisses it on its own. */
+    displayedArtworkId: text('displayed_artwork_id').references(
+      () => artworks.id,
+      { onDelete: 'set null' },
+    ),
 
     dmViewportX: real('dm_viewport_x').notNull().default(0),
     dmViewportY: real('dm_viewport_y').notNull().default(0),

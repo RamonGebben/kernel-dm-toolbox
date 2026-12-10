@@ -192,10 +192,7 @@ Next, in rough order:
    own roll button yet; only dice mentioned in prose text is.
 2. **Drag to reorder the initiative list**, for the ties and the corrections a
    number field makes awkward.
-3. **An artwork/handout gallery for Maps**, the way
-   [Kernels-Virtual-Table-Top](https://github.com/RamonGebben/Kernels-Virtual-Table-Top),
-   the standalone app Maps was ported from, had one alongside its battle maps.
-4. **A rules glossary.** Open5e's `Rule`, `RuleSet` and the small `*Description`
+3. **A rules glossary.** Open5e's `Rule`, `RuleSet` and the small `*Description`
    files would make statblock terms explainable in place. See `DECISIONS.md`
    #24 for the survey of what else is importable and what was ruled out.
 
@@ -210,6 +207,11 @@ healthy/bloodied/down, never exact monster hit points, and never a combatant
 you have marked hidden. The map view shows exactly what the DM's draggable
 lens frames. Both are filtered on the server, so nothing secret reaches that
 browser at all.
+
+On top of any of those, the DM can put up a piece of artwork (an NPC
+portrait, a location, a handout) from the Maps tool's Artwork tab. It opens
+over whatever the table was looking at and stays there until the DM hides
+it; pressing Show on another piece swaps it in place.
 
 Open it from the link on the initiative tracker page. It works no matter
 which view is currently live.
