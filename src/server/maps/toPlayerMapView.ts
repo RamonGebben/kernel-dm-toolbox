@@ -1,7 +1,9 @@
 import { toMapDetail } from '~/server/trpc/helpers/toMapDetail';
 import { buildSpellEffectUrl } from '~/utils/mapMeasurement';
 import { normalizeMapFogState } from '~/utils/normalizeMapFogState';
+import { buildArtworkFileUrl } from '~/server/trpc/helpers/buildArtworkGallery';
 import type {
+  Artwork,
   MapAsset,
   MapFogStroke,
   MapMeasurementCursor,
@@ -79,6 +81,14 @@ export interface PlayerMapViewTrackerOverlay {
   showConditions: boolean;
 }
 
+/** The artwork overlay. Only what the table needs to draw it: no storage
+ * path, no folder, no original filename. */
+export interface PlayerMapViewArtwork {
+  id: string;
+  name: string;
+  fileUrl: string;
+}
+
 export interface PlayerMapView {
   mode: PlayerScreenMode;
   orientation: PlayerScreenOrientation;
@@ -96,6 +106,9 @@ export interface PlayerMapView {
    * preview yet — null once a shape preview exists (it takes over) or
    * nothing is being aimed at all. Same stale-map guard as above. */
   measurementCursor: MapMeasurementCursor | null;
+  /** The artwork the DM has put on the table, drawn over every mode. Null
+   * when nothing is shown, or the shown piece has since been removed. */
+  artwork: PlayerMapViewArtwork | null;
 }
 
 const toPlayerMapViewMap = (
@@ -161,8 +174,9 @@ export const toPlayerMapView = (args: {
   session: MapSession;
   map: MapAsset | null;
   measurementShapes: ReadonlyArray<MapMeasurementShape>;
+  artwork: Artwork | null;
 }): PlayerMapView => {
-  const { session, map, measurementShapes } = args;
+  const { session, map, measurementShapes, artwork } = args;
 
   return {
     mode: session.playerScreenMode,
@@ -190,6 +204,16 @@ export const toPlayerMapView = (args: {
     measurementCursor:
       session.measurementCursor && session.measurementCursor.mapId === map?.id
         ? session.measurementCursor
+        : null,
+    artwork:
+      artwork &&
+      artwork.id === session.displayedArtworkId &&
+      artwork.deletedAt === null
+        ? {
+            id: artwork.id,
+            name: artwork.name,
+            fileUrl: buildArtworkFileUrl(artwork.id),
+          }
         : null,
   };
 };

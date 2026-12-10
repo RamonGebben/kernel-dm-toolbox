@@ -15,7 +15,7 @@ import { create } from 'zustand';
 export type FogBrushShape = 'circle' | 'square';
 export type FogBrushMode = 'reveal' | 'cover';
 export type MapControlPanelId =
-  'gallery' | 'grid' | 'fog' | 'session' | 'measure';
+  'gallery' | 'grid' | 'fog' | 'session' | 'measure' | 'artwork';
 
 interface CalibrationPoint {
   x: number;

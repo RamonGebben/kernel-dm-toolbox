@@ -1,9 +1,6 @@
-import { and, eq, isNull } from 'drizzle-orm';
 import { getDb } from '~/server/db';
-import { mapMeasurementShapes, maps } from '~/server/db/schema';
-import { ensureMapSession } from '~/server/maps/session';
 import { subscribeToMapsChanges } from '~/server/maps/events';
-import { toPlayerMapView } from '~/server/maps/toPlayerMapView';
+import { loadPlayerMapView } from '~/server/maps/loadPlayerMapView';
 import { createCoalescedPusher } from '~/utils/createCoalescedPusher';
 
 /**
@@ -34,27 +31,7 @@ export const GET = async (request: Request) => {
       };
 
       const push = async () => {
-        const db = getDb();
-        const session = await ensureMapSession(db);
-        const activeMap = session.activeMapId
-          ? ((await db.query.maps.findFirst({
-              where: and(
-                eq(maps.id, session.activeMapId),
-                isNull(maps.deletedAt),
-              ),
-            })) ?? null)
-          : null;
-
-        const measurementShapes = activeMap
-          ? await db.query.mapMeasurementShapes.findMany({
-              where: and(
-                eq(mapMeasurementShapes.mapId, activeMap.id),
-                isNull(mapMeasurementShapes.deletedAt),
-              ),
-            })
-          : [];
-
-        send(toPlayerMapView({ session, map: activeMap, measurementShapes }));
+        send(await loadPlayerMapView(getDb()));
       };
 
       await push();

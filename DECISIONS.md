@@ -1134,3 +1134,35 @@ names are fixed, and the old theme did not fit them one to one:
   breakpoints carry the same scale, so the app renders as it did.
 - _z-index moved to the shared scale_ (dropdown 100, sticky 200, modal 300).
   Only the order matters, and it is unchanged.
+
+## 37. Artwork is an overlay on the player screen, closed only by the DM
+
+**Decision.** Artwork (portraits, locations, handouts) has its own library
+in the Maps tool, beside the battle maps but in separate tables
+(`artworks`, `artwork_folders`). Showing a piece sets
+`map_sessions.displayed_artwork_id`; the player screen draws it as a framed
+card over a dimmed, blurred backdrop, on top of whichever mode is live. It
+stays up until the DM hides it. Showing another piece crossfades to it
+without closing first.
+
+**Why.** The source app (Kernels-Virtual-Table-Top) had exactly this, and
+the table is view-only: nobody sitting there should be able to dismiss
+what the DM chose to show, so there is nothing to click and no timeout.
+
+**Alternatives considered.**
+
+- _Reuse the map gallery and mark a map "show as artwork"._ No new upload
+  flow, but NPC portraits would crowd the battle map list and a portrait
+  has no use for grid calibration or fog.
+- _A fourth `playerScreenMode`._ Showing art would then replace the map or
+  tracker, and hiding it would mean remembering which mode to go back to.
+  An overlay leaves the mode alone.
+- _A separate SSE stream._ The player screen already holds the map
+  session's stream open, and the shown piece is session state, so it rides
+  that one: one more column, one more field in `toPlayerMapView`.
+- _A new storage volume._ Artwork goes under `MAPS_STORAGE_DIR/artwork/`,
+  so a Docker user configures nothing new.
+
+**Consequences.** Every artwork mutation that changes what the table sees
+publishes a maps change, including a rename (the caption). Images only:
+an animated GIF plays, a video does not.

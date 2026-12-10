@@ -7,6 +7,7 @@ import { GridControlsPanel } from '~/organisms/GridControlsPanel';
 import { FogControlsPanel } from '~/organisms/FogControlsPanel';
 import { SessionControlsPanel } from '~/organisms/SessionControlsPanel';
 import { MeasurementControlsPanel } from '~/organisms/MeasurementControlsPanel';
+import { ArtworkGalleryPanel } from '~/organisms/ArtworkGalleryPanel';
 import { PlayerViewLockButton } from '~/organisms/PlayerViewLockButton';
 import { Rail } from '~/organisms/MapControlPanel/components/Rail';
 import { IconButton } from '~/atoms/IconButton';
@@ -26,6 +27,7 @@ const SECTIONS: ReadonlyArray<{
   { id: 'grid', label: 'Grid', icon: 'grid' },
   { id: 'fog', label: 'Fog', icon: 'cloud' },
   { id: 'measure', label: 'Measure', icon: 'ruler' },
+  { id: 'artwork', label: 'Artwork', icon: 'palette' },
   { id: 'session', label: 'Player Screen', icon: 'cast' },
 ];
 
@@ -36,7 +38,7 @@ const SECTIONS: ReadonlyArray<{
  * both pieces below are absolutely positioned against.
  *
  * Not a connected boundary in the data-fetching sense — it reads only
- * `useMapToolStore`'s ephemeral `activePanel` — so each of the four panels
+ * `useMapToolStore`'s ephemeral `activePanel` — so each of the panels
  * below stays free to be its own independent connected boundary.
  */
 export const MapControlPanel = () => {
@@ -89,6 +91,7 @@ export const MapControlPanel = () => {
               {activePanel === 'grid' && <GridControlsPanel />}
               {activePanel === 'fog' && <FogControlsPanel />}
               {activePanel === 'measure' && <MeasurementControlsPanel />}
+              {activePanel === 'artwork' && <ArtworkGalleryPanel />}
               {activePanel === 'session' && <SessionControlsPanel />}
             </DrawerBody>
           </>

@@ -13,6 +13,10 @@ const names: Array<IconName> = [
   'unlock',
   'more',
   'chevronDown',
+  'ruler',
+  'users',
+  'castle',
+  'palette',
 ];
 
 const meta = {
